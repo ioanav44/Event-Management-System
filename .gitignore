@@ -155,3 +155,10 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# --- Event Management System ---
+# Fisierul exemplu cu variabile de mediu TREBUIE sa intre in repo
+!.env.example
+# Cheia contului de serviciu Firebase (secreta!)
+serviceAccountKey.json
+*-firebase-adminsdk-*.json
