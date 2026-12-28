@@ -2,7 +2,7 @@
 task: seed-data
 artifact: dev-log
 plan_version: 2
-round: 1                 # +1 for each fix round after a review or a test report
+round: 2                 # +1 for each fix round after a review or a test report
 status: done             # in-progress | done
 ---
 
@@ -44,11 +44,22 @@ status: done             # in-progress | done
 - Review focus: none
 - Deviation from the plan: none
 
+## Increment 5: "round 2: F1, F2"
+
+- Commit: `92dfc46` Corecteaza datele si numele generate
+- Changes: `api/scripts/seedData.js`: `createdAt` pentru conturi, categorii si evenimente; numele fara titluri; `api/test/seedData.test.js`: test pentru ordinea in timp
+- Decisions: un singur commit, ambele corecteaza aceleasi date generate
+- Tests: test nou: cont, eveniment, bilet, inceputul evenimentului, in aceasta ordine
+- Review focus: numarul biletelor a ramas 101, deci nu raman documente vechi in baza
+- Deviation from the plan: none
+
+Dupa corectie, `npm run seed` a fost rulat din nou. Un document creat separat a ramas neatins (R5) si a fost sters dupa verificare.
+
 ## Commands
 
 | Command | Result |
 | --- | --- |
-| test: `npm --prefix api test` | 7 passed, 0 failed |
+| test: `npm --prefix api test` | 8 passed, 0 failed |
 | lint: `npm --prefix api run lint` | no problems |
 
 ## Notes for testing
