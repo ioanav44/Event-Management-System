@@ -10,6 +10,9 @@ const EVENT_COUNT = 40;
 const PARTICIPANT_COUNT = 10;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const HOUR_MS = 60 * 60 * 1000;
+// Conturile si categoriile exista inaintea celui mai vechi eveniment (120 de zile + 30 pana la eveniment).
+const ACCOUNT_AGE_DAYS = 200;
+const EVENT_LEAD_DAYS = 30;
 
 const pad = (number, length) => String(number).padStart(length, '0');
 const daysAfter = (date, days) => new Date(date.getTime() + days * DAY_MS);
@@ -28,7 +31,7 @@ function getScenario(number) {
 const TICKET_STATUS = { past: 'checked_in', cancelled: 'cancelled' };
 
 function buildUsers(now) {
-  const createdAt = Timestamp.fromDate(daysAfter(now, -90));
+  const createdAt = Timestamp.fromDate(daysAfter(now, -ACCOUNT_AGE_DAYS));
   const organizers = ORGANIZERS.map(({ id, displayName }) => ({
     id,
     data: { displayName, email: `${id}@example.com`, role: 'organizer', createdAt },
@@ -38,7 +41,7 @@ function buildUsers(now) {
     return {
       id,
       data: {
-        displayName: fakerRO.person.fullName(),
+        displayName: `${fakerRO.person.firstName()} ${fakerRO.person.lastName()}`,
         email: `${id}@example.com`,
         role: 'participant',
         createdAt,
@@ -164,7 +167,7 @@ export function buildSeedData(now = new Date()) {
   fakerRO.seed(2027); // acelasi sablon: aceleasi alegeri la fiecare rulare
 
   const { organizers, participants } = buildUsers(now);
-  const createdAt = Timestamp.fromDate(daysAfter(now, -30));
+  const categoryCreatedAt = Timestamp.fromDate(daysAfter(now, -ACCOUNT_AGE_DAYS));
   const events = [];
   const tickets = [];
 
@@ -179,6 +182,8 @@ export function buildSeedData(now = new Date()) {
       }),
     );
     const seats = countSeats(base.ticketTypes, eventTickets);
+    const earliest = new Date(Math.min(now.getTime(), base.startsAt.toMillis()));
+    const createdAt = Timestamp.fromDate(daysAfter(earliest, -EVENT_LEAD_DAYS));
 
     tickets.push(...eventTickets);
     events.push({
@@ -204,8 +209,8 @@ export function buildSeedData(now = new Date()) {
       description,
       color,
       eventCount: events.filter(({ data }) => data.category.id === id).length,
-      createdAt,
-      updatedAt: createdAt,
+      createdAt: categoryCreatedAt,
+      updatedAt: categoryCreatedAt,
     },
   }));
 

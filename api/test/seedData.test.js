@@ -59,6 +59,17 @@ test('locurile, biletele si contoarele sunt coerente', () => {
   }
 });
 
+test('ordinea in timp este credibila: cont, eveniment, bilet, inceputul evenimentului', () => {
+  for (const { data: ticket } of tickets) {
+    const event = events.find(({ id }) => id === ticket.event.id).data;
+    const user = users.find(({ id }) => id === ticket.user.uid).data;
+    const times = [user.createdAt, event.createdAt, ticket.createdAt, event.startsAt];
+    const millis = times.map((time) => time.toMillis());
+    assert.deepEqual(millis, millis.toSorted((a, b) => a - b));
+    assert.ok(ticket.createdAt.toMillis() < now.getTime());
+  }
+});
+
 test('datele acopera cazurile din demonstratie', () => {
   const has = (condition) => events.some(({ data }) => condition(data));
   const isPublished = (data) => data.status === 'published';
