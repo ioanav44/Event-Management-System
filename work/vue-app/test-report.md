@@ -1,12 +1,12 @@
 ---
 task: vue-app
 artifact: test-report
-round: 1
-tested_commit: e39b6eb
+round: 2
+tested_commit: 56b78a9
 verdict: pass            # pass | fail
 ---
 
-# Test report: vue-app, round 1
+# Test report: vue-app, round 2
 
 ## Environment
 
@@ -14,7 +14,7 @@ verdict: pass            # pass | fail
 
 ## Automated tests
 
-- Clean install and test command: 8 passed, 0 failed, 0 skipped; lint si build: ok
+- Clean install and test command: 9 passed, 0 failed, 0 skipped; lint si build: ok
 
 | Plan test | Exists | Result |
 | --- | --- | --- |
@@ -32,7 +32,7 @@ verdict: pass            # pass | fail
 | R2 | T1, E7, E8, E9 | pass |
 | R3 | T2, E5, E6 | pass |
 | R4 | E1, E4 | pass |
-| R5 | T3, T5, E2, E3 | pass |
+| R5 | T3, T5, E2, E3, E11 | pass |
 | R6 | T4, E2, E3 | pass |
 
 ## Exploratory checks
@@ -48,6 +48,8 @@ verdict: pass            # pass | fail
 | E7 | 1280 px: Acasa | linkurile in bara de sus | conform | pass |
 | E8 | 400 px: deschide meniul si alege "Evenimente" | meniul se deschide, apoi Acasa | conform | pass |
 | E9 | 400 px: latimea paginii | fara derulare orizontala | conform | pass |
+| E11 | API oprit: doua mesaje la rand, la 3,5 s distanta (F2) | al doilea ramane afisat complet, apoi dispare | vizibil la 7 s, apoi dispare | pass |
+| E12 | Titlul paginii Acasa (F1) | stilul Vuetify aplicat | 32 px | pass |
 | E10 | Consola browserului, pe tot parcursul | fara exceptii JavaScript | niciuna | pass |
 
 ## Failures
@@ -60,7 +62,7 @@ verdict: pass            # pass | fail
 
 | Description | Severity |
 | --- | --- |
-| None in afara de F1 si F2, acceptate ca datorii in `review.md` | |
+| None | |
 
 ## Decision
 
