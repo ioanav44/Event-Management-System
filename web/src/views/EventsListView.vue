@@ -20,7 +20,7 @@ async function retry() {
 </script>
 
 <template>
-  <h1 class="text-h4 mb-4">Evenimente</h1>
+  <h1 class="text-headline-large mb-4">Evenimente</h1>
 
   <v-progress-linear v-if="api.status === 'loading'" indeterminate color="primary" />
 
