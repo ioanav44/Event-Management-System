@@ -1,5 +1,8 @@
 <script setup>
 import AppNavigation from '@/components/AppNavigation.vue'
+import { useUiStore } from '@/stores/ui'
+
+const ui = useUiStore()
 </script>
 
 <template>
@@ -10,5 +13,8 @@ import AppNavigation from '@/components/AppNavigation.vue'
         <RouterView />
       </v-container>
     </v-main>
+    <v-snackbar v-model="ui.snackbar.visible" :color="ui.snackbar.type">
+      {{ ui.snackbar.message }}
+    </v-snackbar>
   </v-app>
 </template>
