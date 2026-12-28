@@ -57,4 +57,55 @@ in API vine de obicei cu o pagina noua in Vue), deci un commit poate cuprinde am
 
 ## Modelul de date (Firestore)
 
-_Se completeaza la etapa 3._
+Datele sunt modelate dupa ecranele aplicatiei: o pagina se construieste dintr-o singura citire sau
+dintr-un singur query. Legaturile se pastreaza prin ID-uri, iar ce se afiseaza impreuna se copiaza.
+
+| Colectie | Ce contine | Query-uri |
+|---|---|---|
+| `categories/{id}` | `name`, `nameLower`, `description`, `color`, `eventCount` | lista categoriilor, filtrul din lista |
+| `events/{id}` | evenimentul complet, cu locurile si copia categoriei | lista cu filtre, pagina evenimentului, evenimentele unui organizator |
+| `tickets/{id}` | biletul, cu datele copiate ale evenimentului si ale participantului | biletele mele, participantii, check-in |
+| `events/{id}/waitlist/{uid}` | un loc in lista de asteptare (bonus) | primul din lista |
+| `users/{uid}` | `displayName`, `email`, `role` (`participant` / `organizer`) | profilul meu |
+
+Campurile compuse din `events`:
+
+| Camp | Forma |
+|---|---|
+| `category` | `{ id, name, color }` |
+| `venue` | `{ name, address, city }` |
+| `organizer` | `{ uid, displayName }` |
+| `ticketTypes` | `{ student: { label, price, capacity }, ... }` |
+| `seats` | `{ available: { student: 38 }, sold: { student: 12 } }` |
+| `status` | `draft`, `published` sau `cancelled` |
+
+`totalAvailable` si `minPrice` sunt calculate, pentru filtre si sortare. Un bilet are starea `active`,
+`checked_in` sau `cancelled`.
+
+### D6. Categoria este copiata in eveniment
+- **Ales:** `category: { id, name, color }` in fiecare eveniment.
+- **De ce:** cardul unui eveniment se afiseaza dintr-o singura citire.
+- **Alternativa:** doar `categoryId` si o citire separata — model relational, cu mai multe citiri.
+- **Cost:** la redenumirea unei categorii, API-ul actualizeaza si evenimentele ei.
+
+### D7. Locatia este incorporata in eveniment
+- **De ce:** nu are ecran propriu si se citeste mereu impreuna cu evenimentul.
+- **Alternativa:** o colectie `venues`.
+
+### D8. Locurile sunt un map pe tip de bilet
+- **Ales:** `seats.available.student`, modificat cu `FieldValue.increment()` in tranzactie.
+- **De ce:** se schimba un singur camp, fara a rescrie restul, iar doua rezervari simultane nu pot lua acelasi loc.
+- **Alternative:** un array de tipuri (trebuie citit si rescris intreg); numararea biletelor la fiecare afisare.
+
+### D9. Biletele sunt o colectie separata
+- **De ce:** se cauta si dupa utilizator, si dupa eveniment.
+- **Alternative:** subcolectia `events/{id}/tickets`, cu `collectionGroup`; un array in eveniment, limitat la 1 MB.
+
+### D10. Biletul pastreaza pretul platit
+- **Ales:** `pricePaid` si `ticketLabel` sunt copiate la cumparare.
+- **De ce:** o schimbare de pret nu modifica biletele vechi.
+- **Alternativa:** citirea pretului curent din eveniment.
+
+### Date de test
+`npm run seed` (in `api/`) scrie 6 categorii, 40 de evenimente, 12 utilizatori si biletele lor. Documentele au ID-uri
+fixe `seed-*`, deci o rulare noua le readuce la starea initiala. Datele evenimentelor sunt relative la ziua rularii.
