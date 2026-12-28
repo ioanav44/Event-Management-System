@@ -1,46 +1,46 @@
 ---
 task: vue-app
 artifact: review
-round: 1
+round: 2
 plan_version: 2
-reviewed_commit: ab7dbe9
+reviewed_commit: 3af0de8
 verdict: approved   # approved | changes-requested
 ---
 
-# Code review: vue-app, round 1
+# Code review: vue-app, round 2
 
 ## Reviewed
 
-- `git diff main...ab7dbe9`: 33 files, +6165 / -5 lines (din care 5289 in `web/package-lock.json`)
-- build: ok; test: 8 passed, 0 failed; lint: no problems, fara fisiere modificate de `--fix`
+- `git diff main...3af0de8`: 35 files, +6307 / -5 lines (din care 5289 in `web/package-lock.json`)
+- build: ok; test: 9 passed, 0 failed; lint: no problems, fara fisiere modificate de `--fix`
 - `api/` nu are inca scripturile `test` si `lint` (vin cu `firestore-connection`, conform `AGENTS.md`); API-ul nu este modificat aici
 
 ## Increments
 
 | Increment | Commit | Plan step or finding | Notes |
 | --- | --- | --- | --- |
-| 1 | `7370676` | 1. Scheletul | conforms |
-| 2 | `353da11` | 2. Vuetify si layout-ul | conforms; inlocuirea `matchMedia` in T1 este justificata |
-| 3 | `f4502a2` | 3. Rutele | see F1 |
-| 4 | `475d93b` | 4. Mesajele globale | see F2; inlocuirea `visualViewport` este prevazuta in plan |
-| 5 | `87dcf57` | 5. Proxy-ul si starea API-ului | conforms; in sursa Vite instalata, proxy-ul raspunde 502 cand API-ul este oprit, deci `response.ok` este verificarea corecta |
+| 1-5 | `7370676` - `87dcf57` | 1-5 | conforms, verificate in runda 1; neschimbate in afara de F1 si F2 |
+| 6 | `75faca2` | round 2: F1 | conforms |
+| 7 | `c08fb51` | round 2: F2 | conforms; vezi Previous findings pentru recrearea snackbar-ului |
 
 ## Findings
 
 | ID | Severity | Location | Finding | Rule | Required change |
 | --- | --- | --- | --- | --- | --- |
-| F1 | minor | `web/src/views/EventsListView.vue:23` | Clasa `text-h4` nu exista in Vuetify 4 (lipseste din `vuetify.css` si din build), deci titlul ramane cu stilul implicit | | Inlocuieste cu o clasa din Vuetify 4, de exemplu `text-headline-large` |
-| F2 | minor | `web/src/App.vue:16`, `web/src/stores/ui.js:10` | `v-snackbar` reporneste cronometrul doar cand se schimba `visible` sau `timeout`. Un `notify()` trimis cat timp alt mesaj este vizibil preia timpul ramas si poate disparea aproape imediat, de exemplu la doua apasari pe "Încearcă din nou" | | Reporneste afisarea la fiecare mesaj, de exemplu cu un `id` crescator in store, folosit ca `:key` pe `v-snackbar` |
+| - | - | - | Niciun finding nou | - | - |
 
 ## Previous findings
 
-Prima runda.
+| ID | Status | Verification |
+| --- | --- | --- |
+| F1 | fixed (`75faca2`) | `text-headline-large` exista in CSS-ul din build |
+| F2 | fixed (`c08fb51`) | Test temporar pe `App.vue`, cu cronometre false si al doilea mesaj la 4 s: ramane vizibil pana la 9 s, deci 5 s complete. Fara `:key`, acelasi test il inchide la 5 s. Cronometrul snackbar-ului vechi nu inchide mesajul nou |
 
 ## Tech debt
 
-- Every placeholder has a `TODO(<id>)` and a row in `tech-debt.md`: yes
-- Accepted as debt in this review: F1, F2
+- Every placeholder has a `TODO(<id>)` and a row in `tech-debt.md`: yes (`TD-vue-app-1`)
+- Accepted as debt in this review: none; F1 si F2, acceptate in runda 1, sunt rezolvate
 
 ## Decision
 
-approved: continue with task-testing. F1 si F2 nu blocheaza cerintele; F2 trebuie rezolvat inainte ca alte pagini sa foloseasca `notify()`.
+approved: continue with task-testing. `test-report.md` este din runda 1, inainte de `75faca2` si `c08fb51`; testarea trebuie reluata pentru titlu si mesaje.
