@@ -12,6 +12,10 @@ export default defineConfig({
     vuetify(), // importa automat doar componentele Vuetify folosite
     vueDevTools(),
   ],
+  server: {
+    // Browserul vorbeste doar cu Vite, care trimite cererile /api catre Express.
+    proxy: { '/api': 'http://localhost:3000' },
+  },
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
