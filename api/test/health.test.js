@@ -8,6 +8,7 @@ import express from 'express';
 // cheia si baza de date reale. De aceea modulele aplicatiei se incarca aici, cu import().
 const MISSING_KEY = 'cheie-inexistenta.json';
 process.env.FIREBASE_SERVICE_ACCOUNT_PATH = MISSING_KEY;
+process.env.NODE_ENV = 'test'; // in productie, errorHandler ascunde mesajele erorilor 5xx
 
 const { default: app } = await import('../src/app.js');
 const { createHealthRouter } = await import('../src/routes/health.js');
