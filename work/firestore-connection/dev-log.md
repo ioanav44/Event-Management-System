@@ -2,7 +2,7 @@
 task: firestore-connection
 artifact: dev-log
 plan_version: 1
-round: 1                 # +1 for each fix round after a review or a test report
+round: 2                 # +1 for each fix round after a review or a test report
 status: done             # in-progress | done
 ---
 
@@ -44,6 +44,33 @@ status: done             # in-progress | done
 - Review focus: conditia pentru `get` si refuzul implicit
 - Deviation from the plan: none
 
+## Increment 5: "round 2: F1"
+
+- Commit: `865cad9` Izoleaza testele de NODE_ENV
+- Changes: `api/test/health.test.js`: seteaza `NODE_ENV` inainte de incarcarea aplicatiei
+- Decisions: none
+- Tests: T1-T3, rulate si cu `NODE_ENV=production` in mediu
+- Review focus: none
+- Deviation from the plan: none
+
+## Increment 6: "round 2: F2"
+
+- Commit: `b88433d` Limiteaza durata verificarii bazei de date
+- Changes: `api/src/services/databaseService.js`: verificarea se opreste dupa 5 secunde
+- Decisions: limita este aplicata doar verificarii, nu tuturor cererilor Firestore
+- Tests: fara test automat (ar dura 5 secunde); verificat manual cu Firestore inaccesibil, 503 dupa 5,03 s
+- Review focus: cronometrul este oprit si cand verificarea reuseste
+- Deviation from the plan: completare ceruta de F2
+
+## Increment 7: "round 2: F3"
+
+- Commit: `48f8a61` Corecteaza mesajul pentru baza indisponibila
+- Changes: `api/src/routes/health.js`, `api/test/health.test.js`: mesajul are diacritice
+- Decisions: mesajele mai vechi se schimba in `read-api`, odata cu formatul erorilor
+- Tests: T2, actualizat cu noul mesaj
+- Review focus: none
+- Deviation from the plan: none
+
 ## Commands
 
 | Command | Result |
@@ -56,3 +83,4 @@ status: done             # in-progress | done
 - Cu cheia reala in `api/serviceAccountKey.json`, `GET /api/health/db` raspunde 200.
 - In Rules Playground, dupa publicarea regulilor: `get` anonim refuzat; `get` logat pe un eveniment `draft` refuzat; `get` logat pe un eveniment `published` permis; orice scriere refuzata.
 - Codul vechi de seed este in `git stash`, pentru `seed-data`.
+- Pentru Firestore inaccesibil: porneste API-ul cu `FIRESTORE_EMULATOR_HOST=localhost:9`.
