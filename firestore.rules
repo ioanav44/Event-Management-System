@@ -1,0 +1,17 @@
+rules_version = '2';
+
+// Browserul nu scrie niciodata direct: toate scrierile trec prin API (Admin SDK ignora regulile).
+// TODO(TD-firestore-connection-1): teste automate pentru reguli, pe emulator.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /events/{eventId} {
+      // Doar get, nu si list: browserul urmareste locurile unui singur eveniment.
+      allow get: if request.auth != null && resource.data.status != 'draft';
+    }
+
+    // Restul este refuzat implicit; regula este scrisa explicit pentru claritate.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
