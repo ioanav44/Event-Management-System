@@ -1,6 +1,14 @@
-<script setup></script>
+<script setup>
+import AppNavigation from '@/components/AppNavigation.vue'
+</script>
 
 <template>
-  <h1>Event Management System</h1>
-  <RouterView />
+  <v-app>
+    <AppNavigation />
+    <v-main>
+      <v-container>
+        <RouterView />
+      </v-container>
+    </v-main>
+  </v-app>
 </template>
