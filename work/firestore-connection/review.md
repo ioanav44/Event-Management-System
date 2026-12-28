@@ -1,45 +1,47 @@
 ---
 task: firestore-connection
 artifact: review
-round: 1
+round: 2
 plan_version: 1
-reviewed_commit: 9baee24
+reviewed_commit: 2afef38
 verdict: approved   # approved | changes-requested
 ---
 
-# Code review: firestore-connection, round 1
+# Code review: firestore-connection, round 2
 
 ## Reviewed
 
-- `git diff origin/main...9baee24`: 17 files, +2933 / -19 lines (cod si configurare, fara teste, lock si `work/`: 10 fisiere, +108 / -12)
+- `git diff main...2afef38`: 19 files, +3084 / -19 lines (cod si configurare, fara teste, lock si `work/`: 10 fisiere, +123 / -12)
 - build: none; test: 3 passed, 0 failed; lint: no problems
 
 ## Increments
 
 | Increment | Commit | Plan step or finding | Notes |
 | --- | --- | --- | --- |
-| 1 | `f383eb8` | 1. Teste si lint | conforms; `engines.node` `>=22.13` este justificat (S7) |
-| 2 | `3475ae6` | 2. Conexiunea | conforms; cheia se citeste la prima folosire, nu la import; vezi F2 |
-| 3 | `e8f3109` | 3. Ruta de verificare | conforms; raspunsul 503 nu expune cauza, testele folosesc o cheie inexistenta; deviatia pentru `app.js` este justificata; vezi F1, F3 |
-| 4 | `fafb266` | 4. Regulile Firestore | conforms; verificate doar prin citire: fara scriere, `get` doar logat si fara `draft`, `list` refuzat |
+| 1-4 | `f383eb8` - `fafb266` | 1-4 | conforms, verificate in runda 1; neschimbate in afara de F1-F3 |
+| 5 | `865cad9` | round 2: F1 | conforms |
+| 6 | `b88433d` | round 2: F2 | conforms; cronometrul este oprit in `finally`, deci si la succes si cand lipseste cheia; lipsa testului automat este justificata |
+| 7 | `48f8a61` | round 2: F3 | conforms |
 
 ## Findings
 
 | ID | Severity | Location | Finding | Rule | Required change |
 | --- | --- | --- | --- | --- | --- |
-| F1 | minor | `api/test/health.test.js:38` | T2 depinde de `NODE_ENV` din mediu sau din `api/.env`: cu `NODE_ENV=production` pica, pentru ca `errorHandler` trimite mesajul generic (reprodus) | TEST-4 | Seteaza `process.env.NODE_ENV = 'test'` langa `FIREBASE_SERVICE_ACCOUNT_PATH`, inainte de `import()` |
-| F2 | minor | `api/src/services/databaseService.js:5` | Cu o cheie valida ca format, dar Firestore inaccesibil, esecul vine dupa circa 43 s (masurat cu o cheie falsa si un port local inchis); ruta raspunde 503 abia atunci. Criteriul R2 cere doar cheia lipsa | - | Limiteaza durata verificarii la cateva secunde sau noteaza limitarea in `docs/KNOWN_ISSUES.md` |
-| F3 | nit | `api/src/routes/health.js:25` | Mesajul trimis clientului nu are diacritice; `AGENTS.md` le cere in textele afisate utilizatorilor. Mesajele mai vechi au aceeasi problema | - | `Baza de date nu este disponibilă`, si in test; se poate face odata cu formatul nou al erorilor, in `read-api` |
+| F4 | nit | `work/firestore-connection/tech-debt.md:10` | Motivul "emulatorul cere Java 25" este depasit: `test-report.md` arata ca emulatorul merge cu Java 23 prin firebase-tools 15 | - | Corecteaza descrierea cand datoria ajunge in `docs/TECH_DEBT.md` |
 
 ## Previous findings
 
-None: prima runda.
+| ID | Status | Verification |
+| --- | --- | --- |
+| F1 | fixed (`865cad9`) | 3 passed si cu `NODE_ENV=production` in mediu |
+| F2 | fixed (`b88433d`) | `pingDatabase()` cu o cheie falsa si un port local inchis esueaza dupa 5,01 s (inainte circa 43 s); in urmatoarele 60 s nu apare nicio eroare neprinsa |
+| F3 | fixed (`48f8a61`) | Mesajul are diacritice in ruta si in T2; mesajele mai vechi raman pentru `read-api` |
 
 ## Tech debt
 
 - Every placeholder has a `TODO(<id>)` and a row in `tech-debt.md`: yes (`TD-firestore-connection-1`)
-- Accepted as debt in this review: F1, F2, F3
+- Accepted as debt in this review: F4; F1, F2 si F3, acceptate in runda 1, sunt rezolvate
 
 ## Decision
 
-approved: nu exista blockers sau majors; continua cu task-testing. Ramane de verificat acolo: raspunsul 200 cu cheia reala (R1) si regulile in Rules Playground (R3).
+approved: continue with task-testing. `test-report.md` este din runda 1, inainte de corecturi; trebuie reluat, inclusiv raspunsul 200 cu cheia reala in limita de 5 s. Problema cunoscuta despre cele 43 s nu mai este valabila.
