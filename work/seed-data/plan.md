@@ -1,9 +1,9 @@
 ---
 task: seed-data
 artifact: plan
-version: 1               # +1 for every revision
+version: 2               # +1 for every revision
 scope_version: 1
-answers_critique_round: 0   # the critique round this version answers; 0 for the first version
+answers_critique_round: 1   # the critique round this version answers; 0 for the first version
 ---
 
 # Plan: Modelul de date si datele de test
@@ -38,17 +38,21 @@ Instaleaza `@faker-js/faker@10` ca devDependency. `seedContent.js` exporta `CATE
 `color`, 7 titluri fiecare) si `VENUES` (locatii din Bucuresti, Cluj-Napoca si Iasi, pentru filtrul de oras).
 
 `buildSeedData(now = new Date())` intoarce `{ categories, users, events, tickets }`, fiecare o lista de `{ id, data }`.
-La inceput apeleaza `fakerRO.seed(2027)`. Datele calendaristice sunt relative la `now`, ca la prezentare sa existe
+La inceput apeleaza `fakerRO.seed(2027)`. Toate alegerile folosesc `fakerRO`, niciodata `faker`: fiecare instanta are
+propriul generator, iar `faker` ar da alte bilete la fiecare rulare. Exceptii: `qrToken` si datele relative la `now`.
+ID-uri: `seed-cat-<nume>`, `seed-org-1`, `seed-user-01`, `seed-event-01`, `seed-ticket-001` (numerotare continua). Datele calendaristice sunt relative la `now`, ca la prezentare sa existe
 mereu evenimente viitoare. Evenimentul `i` primeste categoria `i % 6`; cazurile speciale au pozitii fixe:
 
-| Caz | Evenimente | Regula |
-| --- | --- | --- |
-| trecute | 1-4 | `startsAt` inainte de `now`; biletele sunt `checked_in` |
-| `draft` | 5-6 | fara bilete |
-| `cancelled` | 7-8 | biletele sunt `cancelled`, deci `sold` este 0 |
-| epuizate | 9-11 | capacitate 3 + 2, cu 5 bilete |
-| gratuite | 12-15 | un singur tip, `general`, cu pretul 0 |
-| obisnuite | 16-40 | tipurile `student` si `standard` |
+| Caz | Evenimente | `status` eveniment | Bilete | Regula |
+| --- | --- | --- | --- | --- |
+| trecute | 1-4 | `published` | `checked_in` | `endsAt` inainte de `now` |
+| ciorne | 5-6 | `draft` | niciunul | |
+| anulate | 7-8 | `cancelled` | `cancelled` | `sold` este 0 |
+| epuizate | 9-11 | `published` | `active` | capacitate 3 + 2, cu 5 bilete |
+| gratuite | 12-15 | `published` | `active` | un singur tip, `general`, cu pretul 0 |
+| obisnuite | 16-40 | `published` | `active` | tipurile `student` si `standard` |
+
+Evenimentele 5-40 sunt in viitor. `createdAt` al biletului este inainte de `now` si de `startsAt`.
 
 Locurile se calculeaza din biletele generate, nu separat, deci nu se pot contrazice (R3):
 
@@ -64,7 +68,7 @@ function countSeats(ticketTypes, tickets) {
 }
 ```
 
-Un participant are cel mult un bilet la un eveniment: participantii se aleg cu `faker.helpers.arrayElements`.
+Un participant are cel mult un bilet la un eveniment: participantii se aleg cu `fakerRO.helpers.arrayElements`.
 `totalAvailable`, `minPrice`, `checkedInCount` si `eventCount` se calculeaza la fel, din datele generate.
 E-mailurile folosesc domeniul `example.com`. `qrToken` vine din `crypto.randomBytes(16)`, nu din Faker: sablonul fix este
 public in repository, deci un token generat cu el ar putea fi ghicit. Adauga T1-T4.
@@ -82,15 +86,32 @@ deciziile D6-D10, fiecare cu alegerea, motivul si alternativa: categoria copiata
 
 ### Step 4. Baza de date
 
-Sterge cele 9 documente vechi, aprobate in scope, cu o comanda unica, fara cod in repository, apoi ruleaza `npm run seed` de doua ori.
+Sterge cele 9 documente vechi, aprobate in scope, cu o comanda unica, fara cod in repository.
+Comanda foloseste lista exacta de ID-uri, nu un prefix, si se opreste daca un document lipseste sau a fost modificat. Apoi ruleaza `npm run seed` de doua ori.
 
 ## Interfaces and data
 
-Modelul este cel din planul proiectului: `events` (`title`, `titleLower`, `description`, `category`, `venue`, `startsAt`, `endsAt`,
+Campurile documentelor: `events` (`title`, `titleLower`, `description`, `category`, `venue`, `startsAt`, `endsAt`,
 `organizer`, `status`, `poster`, `ticketTypes`, `seats`, `totalAvailable`, `minPrice`, `checkedInCount`, `waitlistCount`, `createdAt`,
 `updatedAt`), `tickets` (`event`, `user`, `ticketType`, `ticketLabel`, `pricePaid`, `status`, `qrToken`, `createdAt`, `cancelledAt`,
 `checkedInAt`, `checkedInBy`), `categories` (`name`, `nameLower`, `description`, `color`, `eventCount`, `createdAt`, `updatedAt`),
 `users` (`displayName`, `email`, `role`, `createdAt`). `poster` este `null` pana la bonus.
+
+| Camp | Forma |
+| --- | --- |
+| `events.category` | `{ id, name, color }` |
+| `events.venue` | `{ name, address, city }` |
+| `events.organizer` | `{ uid, displayName }` |
+| `events.ticketTypes` | `{ <tip>: { label, price, capacity } }`; tipuri: `student`, `standard`, `general` |
+| `events.seats` | `{ available: { <tip>: numar }, sold: { <tip>: numar } }` |
+| `events.status` | `draft`, `published`, `cancelled` |
+| `tickets.event` | `{ id, title, startsAt, venueName, posterUrl, organizerUid }` |
+| `tickets.user` | `{ uid, displayName, email }` |
+| `tickets.status` | `active`, `checked_in`, `cancelled` |
+| `tickets.checkedInBy` | `uid`-ul organizatorului sau `null` |
+| `users.role` | `participant`, `organizer` |
+
+Datele calendaristice sunt `Timestamp`, preturile sunt numere, in lei. `events/{id}/waitlist` este doar descrisa in documentatie, nu generata.
 
 ## Tests
 
@@ -102,7 +123,7 @@ Modelul este cel din planul proiectului: `events` (`title`, `titleLower`, `descr
 | T4 | `api/test/seedData.test.js` | exista evenimente gratuite, epuizate, `draft`, `cancelled` si trecute | R4 | new |
 
 Existing: testele din `api/test/health.test.js`. Commands: `npm --prefix api test`, `npm --prefix api run lint`.
-Verificari manuale: dupa doua rulari, numarul documentelor din Firestore este acelasi (R5), iar un document creat separat ramane neschimbat.
+Verificari manuale: dupa doua rulari, numarul documentelor din Firestore este acelasi (R5), iar un document creat separat ramane neschimbat; acel document se sterge la sfarsitul verificarii.
 
 ## Placeholders and tech debt
 
@@ -117,5 +138,12 @@ Verificari manuale: dupa doua rulari, numarul documentelor din Firestore este ac
 
 ## Risks
 
-- Dupa ce aplicatia vinde bilete la evenimentele `seed-*`, o rulare noua reseteaza locurile, dar pastreaza acele bilete: se noteaza in `docs/KNOWN_ISSUES.md`, iar scriptul se ruleaza inainte de demonstratie, nu in timpul ei.
+- Dupa ce aplicatia vinde bilete la evenimentele `seed-*`, o rulare noua reseteaza locurile si `eventCount`, dar pastreaza documentele create din aplicatie: se noteaza in `dev-log.md`, de unde ajunge in `docs/KNOWN_ISSUES.md`, iar scriptul se ruleaza inainte de demonstratie, nu in timpul ei.
 - Un batch mare: datele au sub 250 de documente.
+- `firestore-connection` poate adauga si el decizii in `docs/ARCHITECTURE.md`: numerotarea D6-D10 se verifica la actualizarea branch-ului.
+
+## Changes since the previous version
+
+- C1: formele campurilor compuse, valorile permise si starile fiecarui caz sunt in tabele.
+- C2: se foloseste numai `fakerRO`; formatul ID-urilor este fixat.
+- Sugestiile S1-S5 sunt incluse.
