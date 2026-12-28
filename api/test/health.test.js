@@ -36,7 +36,7 @@ test('GET /api/health/db raspunde 503 fara detalii interne cand cheia lipseste',
   const { status, body } = await get(app, '/api/health/db');
 
   assert.equal(status, 503);
-  assert.equal(body.error, 'Baza de date nu este disponibila');
+  assert.equal(body.error, 'Baza de date nu este disponibilă');
   assert.ok(!JSON.stringify(body).includes(MISSING_KEY));
 });
 

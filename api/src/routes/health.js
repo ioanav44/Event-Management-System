@@ -22,7 +22,7 @@ export function createHealthRouter(checkDatabase = pingDatabase) {
     } catch (error) {
       // Cauza reala ramane in logul serverului, clientul primeste doar mesajul general.
       console.error('[FIRESTORE]', error);
-      throw new HttpError(503, 'Baza de date nu este disponibila');
+      throw new HttpError(503, 'Baza de date nu este disponibilă');
     }
     res.status(200).json({ status: 'ok', database: 'firestore' });
   });
