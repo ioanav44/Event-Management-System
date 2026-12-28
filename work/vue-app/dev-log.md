@@ -2,7 +2,7 @@
 task: vue-app
 artifact: dev-log
 plan_version: 2
-round: 1                 # +1 for each fix round after a review or a test report
+round: 2                 # +1 for each fix round after a review or a test report
 status: done             # in-progress | done
 ---
 
@@ -53,11 +53,29 @@ status: done             # in-progress | done
 - Review focus: tratarea raspunsului 5xx de la proxy
 - Deviation from the plan: none
 
+## Increment 6: "round 2: F1"
+
+- Commit: `75faca2` Corecteaza stilul titlului
+- Changes: `web/src/views/EventsListView.vue`: `text-headline-large`, clasa din Vuetify 4
+- Decisions: none
+- Tests: none
+- Review focus: none
+- Deviation from the plan: none
+
+## Increment 7: "round 2: F2"
+
+- Commit: `c08fb51` Afiseaza complet mesajele consecutive
+- Changes: `web/src/stores/ui.js`: fiecare mesaj are un `id`; `web/src/App.vue`: `:key` pe `v-snackbar`
+- Decisions: none
+- Tests: T3, actualizat cu `id`; test nou, doua mesaje au `id`-uri diferite
+- Review focus: schimbarea `:key` recreeaza snackbar-ul
+- Deviation from the plan: completare ceruta de F2
+
 ## Commands
 
 | Command | Result |
 | --- | --- |
-| test: `npm --prefix web test` | 8 passed, 0 failed |
+| test: `npm --prefix web test` | 9 passed, 0 failed |
 | lint: `npm --prefix web run lint` | no problems |
 | build: `npm --prefix web run build` | ok |
 
