@@ -13,7 +13,7 @@ const ui = useUiStore()
         <RouterView />
       </v-container>
     </v-main>
-    <v-snackbar v-model="ui.snackbar.visible" :color="ui.snackbar.type">
+    <v-snackbar :key="ui.snackbar.id" v-model="ui.snackbar.visible" :color="ui.snackbar.type">
       {{ ui.snackbar.message }}
     </v-snackbar>
   </v-app>
