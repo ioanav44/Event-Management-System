@@ -162,3 +162,6 @@ vite.config.ts.timestamp-*
 # Cheia contului de serviciu Firebase (secreta!)
 serviceAccountKey.json
 *-firebase-adminsdk-*.json
+
+# Legatura locala catre .agents/skills, pentru Claude Code
+.claude/skills
