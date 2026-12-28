@@ -14,12 +14,12 @@ The workflow skills use these commands by name. Run install first in a new check
 
 | Name | Command | Notes |
 | --- | --- | --- |
-| install | `npm --prefix api ci` | `web/` se adauga la task-ul `vue-app` |
-| build | none | API-ul nu are pas de build |
-| test | `npm --prefix api test` | scriptul se creeaza la task-ul `firestore-connection` |
-| lint | `npm --prefix api run lint` | scriptul se creeaza la task-ul `firestore-connection` |
+| install | `npm --prefix api ci`, `npm --prefix web ci` | |
+| build | `npm --prefix web run build` | API-ul nu are pas de build |
+| test | `npm --prefix api test`, `npm --prefix web test` | scriptul din `api/` se creeaza la task-ul `firestore-connection` |
+| lint | `npm --prefix api run lint`, `npm --prefix web run lint` | scriptul din `api/` se creeaza la task-ul `firestore-connection`; cel din `web/` corecteaza automat fisierele |
 | start | `npm --prefix api start` | portul vine din `PORT` |
-| dev | `npm --prefix api run dev` | reporneste la fiecare modificare |
+| dev | `npm --prefix api run dev`, `npm --prefix web run dev` | in doua terminale; aplicatia este la `http://localhost:5173` |
 
 Configuratia vine din `api/.env` (model: `api/.env.example`). Nu intra niciodata in Git: `.env`, cheia contului de serviciu, `node_modules`.
 
