@@ -55,6 +55,23 @@ in API vine de obicei cu o pagina noua in Vue), deci un commit poate cuprinde am
 - **Ales:** orice eroare raspunde cu `{ "error": "mesaj", "details": { camp: "mesaj" } }`.
 - **De ce:** frontend-ul afiseaza mesajele intr-un singur fel (etapa 9), inclusiv pe campuri.
 
+## Decizii — Firestore (task `firestore-connection`)
+
+### D11. Doar API-ul scrie in Firestore
+- **Ales:** Admin SDK in API; `firestore.rules` refuza orice scriere din browser.
+- **De ce:** validarile si drepturile se verifica intr-un singur loc, iar cheia ramane pe server.
+- **Exceptie:** un utilizator logat poate citi direct un singur eveniment care nu este `draft`, pentru locurile live.
+- **Alternativa:** SDK-ul client in browser — ar muta validarea in reguli.
+
+### D12. Conexiunea se creeaza la prima folosire
+- **Ales:** `getDb()` in `api/src/config/firebase.js`.
+- **De ce:** API-ul porneste si testele ruleaza fara cheie.
+- **Alternativa:** conectarea la import — fara cheie, tot API-ul s-ar opri.
+
+### D13. Verificarea bazei de date are limita de 5 secunde
+- **De ce:** cand reteaua nu merge, clientul Firestore reincearca circa 43 de secunde.
+- **Raspuns:** 503, cu cauza reala doar in logul serverului.
+
 ## Modelul de date (Firestore)
 
 _Se completeaza la etapa 3._
