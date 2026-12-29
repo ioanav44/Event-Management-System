@@ -6,7 +6,7 @@ etapele din cerinta proiectului. Status: planned sau done.
 | # | Slug | Etapa | Increment | Status | Pull request |
 | --- | --- | --- | --- | --- | --- |
 | 1 | api-foundation | 1 | Express, middleware-uri, `.env`, logging, erori | done | inainte de flux |
-| 2 | firestore-connection | 3 | Conexiunea la Firestore, reguli de securitate, teste si lint pentru API | planned | |
+| 2 | firestore-connection | 3 | Conexiunea la Firestore, reguli de securitate, teste si lint pentru API | done | branch `firestore-connection` |
 | 3 | vue-app | 2 | Proiectul create-vue cu Router, Pinia, Vuetify, layout si proxy catre API | planned | |
 | 4 | seed-data | 5 | Modelul de date si datele de test cu Faker | planned | |
 | 5 | read-api | 4 | GET categorii si evenimente: filtre, sortare, paginare cu cursor, indexuri | planned | |
@@ -31,4 +31,4 @@ task-urile 2 si 4.
 
 | Slug | Descriere | Gasit in |
 | --- | --- | --- |
-| None | | |
+| rules-tests | Teste automate pentru regulile Firestore, pe emulator | firestore-connection |

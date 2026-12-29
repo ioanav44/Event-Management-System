@@ -6,7 +6,7 @@ import helmet from 'helmet';
 import morgan from 'morgan';
 
 import { config, isProduction } from './config/env.js';
-import healthRouter from './routes/health.js';
+import { createHealthRouter } from './routes/health.js';
 import { notFound } from './middleware/notFound.js';
 import { errorHandler } from './middleware/errorHandler.js';
 
@@ -25,7 +25,7 @@ app.use(morgan(isProduction ? 'combined' : 'dev'));
 app.use(express.json({ limit: '1mb' }));
 
 // 5. Rutele aplicatiei
-app.use('/api/health', healthRouter);
+app.use('/api/health', createHealthRouter());
 
 // 6. Daca nicio ruta nu a raspuns -> 404
 app.use(notFound);
