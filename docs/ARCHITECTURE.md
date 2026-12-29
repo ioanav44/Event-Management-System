@@ -72,6 +72,25 @@ in API vine de obicei cu o pagina noua in Vue), deci un commit poate cuprinde am
 - **De ce:** cand reteaua nu merge, clientul Firestore reincearca circa 43 de secunde.
 - **Raspuns:** 503, cu cauza reala doar in logul serverului.
 
+## Decizii — Frontend (task `vue-app`)
+
+### D14. Vuetify pentru interfata
+- **De ce:** layout responsive si formulare cu validare, recomandat in cerinta.
+- **Alternativa:** CSS scris de mana — mai mult timp.
+
+### D15. Componentele nu apeleaza API-ul direct
+- **Ales:** pagina -> store Pinia -> `/api/...` -> proxy Vite -> Express.
+- **De ce:** starea de incarcare si erorile sunt tratate intr-un singur loc.
+- **Alternativa:** `fetch` in fiecare componenta — cod repetat.
+
+### D16. Proxy Vite in dezvoltare
+- **De ce:** browserul vorbeste cu o singura adresa, deci codul foloseste cai relative si nu depinde de CORS.
+- **Alternativa:** adresa completa a API-ului in frontend.
+
+### D17. Mesajele globale stau in store-ul `ui`
+- **Ales:** `notify(mesaj, tip)` si un singur snackbar, in `App.vue`.
+- **Alternativa:** cate un snackbar in fiecare pagina.
+
 ## Modelul de date (Firestore)
 
 _Se completeaza la etapa 3._

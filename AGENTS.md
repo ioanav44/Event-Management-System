@@ -16,8 +16,8 @@ The workflow skills use these commands by name. Run install first in a new check
 | --- | --- | --- |
 | install | `npm --prefix api ci`, `npm --prefix web ci` | |
 | build | `npm --prefix web run build` | API-ul nu are pas de build |
-| test | `npm --prefix api test`, `npm --prefix web test` | scriptul din `api/` se creeaza la task-ul `firestore-connection` |
-| lint | `npm --prefix api run lint`, `npm --prefix web run lint` | scriptul din `api/` se creeaza la task-ul `firestore-connection`; cel din `web/` corecteaza automat fisierele |
+| test | `npm --prefix api test`, `npm --prefix web test` | |
+| lint | `npm --prefix api run lint`, `npm --prefix web run lint` | cel din `web/` corecteaza automat fisierele |
 | start | `npm --prefix api start` | portul vine din `PORT` |
 | dev | `npm --prefix api run dev`, `npm --prefix web run dev` | in doua terminale; aplicatia este la `http://localhost:5173` |
 
