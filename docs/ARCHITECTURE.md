@@ -55,6 +55,42 @@ in API vine de obicei cu o pagina noua in Vue), deci un commit poate cuprinde am
 - **Ales:** orice eroare raspunde cu `{ "error": "mesaj", "details": { camp: "mesaj" } }`.
 - **De ce:** frontend-ul afiseaza mesajele intr-un singur fel (etapa 9), inclusiv pe campuri.
 
+## Decizii — Firestore (task `firestore-connection`)
+
+### D11. Doar API-ul scrie in Firestore
+- **Ales:** Admin SDK in API; `firestore.rules` refuza orice scriere din browser.
+- **De ce:** validarile si drepturile se verifica intr-un singur loc, iar cheia ramane pe server.
+- **Exceptie:** un utilizator logat poate citi direct un singur eveniment care nu este `draft`, pentru locurile live.
+- **Alternativa:** SDK-ul client in browser — ar muta validarea in reguli.
+
+### D12. Conexiunea se creeaza la prima folosire
+- **Ales:** `getDb()` in `api/src/config/firebase.js`.
+- **De ce:** API-ul porneste si testele ruleaza fara cheie.
+- **Alternativa:** conectarea la import — fara cheie, tot API-ul s-ar opri.
+
+### D13. Verificarea bazei de date are limita de 5 secunde
+- **De ce:** cand reteaua nu merge, clientul Firestore reincearca circa 43 de secunde.
+- **Raspuns:** 503, cu cauza reala doar in logul serverului.
+
+## Decizii — Frontend (task `vue-app`)
+
+### D14. Vuetify pentru interfata
+- **De ce:** layout responsive si formulare cu validare, recomandat in cerinta.
+- **Alternativa:** CSS scris de mana — mai mult timp.
+
+### D15. Componentele nu apeleaza API-ul direct
+- **Ales:** pagina -> store Pinia -> `/api/...` -> proxy Vite -> Express.
+- **De ce:** starea de incarcare si erorile sunt tratate intr-un singur loc.
+- **Alternativa:** `fetch` in fiecare componenta — cod repetat.
+
+### D16. Proxy Vite in dezvoltare
+- **De ce:** browserul vorbeste cu o singura adresa, deci codul foloseste cai relative si nu depinde de CORS.
+- **Alternativa:** adresa completa a API-ului in frontend.
+
+### D17. Mesajele globale stau in store-ul `ui`
+- **Ales:** `notify(mesaj, tip)` si un singur snackbar, in `App.vue`.
+- **Alternativa:** cate un snackbar in fiecare pagina.
+
 ## Modelul de date (Firestore)
 
 Datele sunt modelate dupa ecranele aplicatiei: o pagina se construieste dintr-o singura citire sau
