@@ -22,6 +22,15 @@ Cheia contului de serviciu Firebase (Project settings -> Service accounts) se sa
 
 Verificare: http://localhost:3000/api/health (API-ul) si http://localhost:3000/api/health/db (baza de date)
 
+## Date de test
+
+```bash
+npm --prefix api run seed
+```
+
+Scrie in Firestore categorii, utilizatori, evenimente si bilete, cu ID-uri `seed-`. Se poate rula din nou:
+datele de test revin la starea initiala, iar documentele create din aplicatie raman.
+
 ## Pornire frontend
 
 Intr-un al doilea terminal, cu API-ul pornit:

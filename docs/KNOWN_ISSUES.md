@@ -4,4 +4,4 @@ Bugs and limitations that are known but not fixed. Each item names the task in w
 
 | ID | Description | Severity | Found in | Status |
 | --- | --- | --- | --- | --- |
-| None | | | | |
+| KI-1 | `npm run seed` reseteaza locurile si `eventCount`, dar pastreaza biletele si evenimentele create din aplicatie, deci numerele pot sa nu mai corespunda; se ruleaza inainte de demonstratie | minor | seed-data | open |
